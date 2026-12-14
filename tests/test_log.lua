@@ -1,0 +1,61 @@
+-- tests/test_log.lua
+return function(T, H)
+    local test, eq, truthy, falsy = T.test, T.eq, T.truthy, T.falsy
+
+    test("log: lines below the current level are dropped, and a level change applies live", function()
+        local NS, db = H.readyNS()
+        NS.Log.info("t", "hidden at warn")
+        NS.Log.warn("t", "shown")
+        eq(#db.log, 1)
+        NS.Settings.Set("debug.level", "debug")
+        NS.Log.debug("t", "now shown")
+        eq(#db.log, 2)
+        NS.Settings.Set("debug.level", "off")
+        NS.Log.error("t", "silenced")
+        eq(#db.log, 2)
+    end)
+
+    test("log: lines carry level, category and message", function()
+        local NS, db = H.readyNS()
+        NS.Log.warn("records", "item %d rejected", 7)
+        truthy(string.find(db.log[1], "[warn] records: item 7 rejected", 1, true))
+    end)
+
+    test("log: the buffer keeps only the newest lines", function()
+        local NS, db = H.readyNS()
+        NS.Settings.Set("debug.keepLines", 50)
+        for i = 1, 60 do NS.Log.warn("t", "line %d", i) end
+        eq(#db.log, 50)
+        truthy(string.find(db.log[1], "line 11", 1, true), "oldest ten were dropped")
+        truthy(string.find(db.log[50], "line 60", 1, true))
+    end)
+
+    test("log: a bad format string does not throw", function()
+        local NS, db = H.readyNS()
+        NS.Log.warn("t", "needs a number: %d", "not a number")
+        eq(#db.log, 1)
+        truthy(string.find(db.log[1], "log format error", 1, true))
+    end)
+
+    test("log: chat echo follows the setting", function()
+        local NS = H.readyNS()
+        local quiet = H.capturePrint(function() NS.Log.warn("t", "one") end)
+        eq(#quiet, 0)
+        NS.Settings.Set("debug.printToChat", true)
+        local loud = H.capturePrint(function() NS.Log.warn("t", "two") end)
+        eq(#loud, 1)
+        truthy(string.find(loud[1], "two", 1, true))
+    end)
+
+    test("log: Lines(n) returns the last n, Clear empties", function()
+        local NS, db = H.readyNS()
+        for i = 1, 5 do NS.Log.warn("t", "line %d", i) end
+        local last2 = NS.Log.Lines(2)
+        eq(#last2, 2)
+        truthy(string.find(last2[2], "line 5", 1, true))
+        eq(#NS.Log.Lines(), 5)
+        NS.Log.Clear()
+        eq(#db.log, 0)
+        falsy(next(db.log))
+    end)
+end

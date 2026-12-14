@@ -1,0 +1,15 @@
+# Not yet run (written with milestone 1). Runs luacheck and the unit tests on every push.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leafo/gh-actions-lua@v10
+        with:
+          luaVersion: "5.1"
+      - uses: leafo/gh-actions-luarocks@v4
+      - run: luarocks install luacheck
+      - run: luacheck FarmAtlas tests
+      - run: lua tests/run.lua
