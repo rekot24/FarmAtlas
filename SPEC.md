@@ -1,56 +1,66 @@
 # SPEC.md — FarmAtlas
 
-**Milestone:** M1 Foundation
-**Status:** done — in-game check passed 2026-12-14; next milestone not yet specced
+**Milestone:** M2 Drop recording
+**Status:** in progress (code written and unit-tested; in-game check pending)
 **Last updated:** 2026-12-14
 
 ---
 
 ## Goal
-After this milestone FarmAtlas loads in WoW: Forever with a ring-style minimap button that can be dragged
-around the minimap edge, a main window with tabs, and an Options tab generated from a settings store. The
-record format and its validation exist and are tested, so the later milestones only have to fill them.
-Nothing is recorded yet.
+Every loot window you open is saved as one `drop` record: herb, ore, skin, fish, mob or chest, with what
+the source was, where you stood, which items (with quantities) and how much coin. `/fa last` shows the
+latest drops in chat so you can check it works without opening any file. No profit maths yet (M4) and no
+prices (M3).
 
 ## Out of scope (not now)
-- Recording loot or prices (M2, M3), session screen (M4), map panel (M5), trends (M6), sync (M7)
-- Anything that talks to the network (addons cannot; sync is a separate program later)
+- Prices, session screen, map panel, trends, sync (M3 to M7)
+- Pinning the exact node location (the record stores where the *player* stood)
+- Opening-a-lockbox or bag loot beyond a plain "other" record
 
 ## Design notes
-- **Data model:** `drop` and `price` records, see `docs/DATA_MODEL.md`. Settings are one flat table keyed `"section.name"`.
-- **Interfaces:** `Settings.Get/Set/Subscribe/Reset/ResetAll`, `Log.error/warn/info/debug(category, format, ...)`,
-  `Records.AddDrop(fields)`, `Records.AddPrice(fields)`, `UI.RegisterTab(name, builder)`.
-- **Standards touched:** Layer 1 settings store, 2 feature flags (one per planned feature), 3 and 7 log layer,
-  4 modularity (core has no UI code), 6 two-mode errors (`DEV_MODE`), 9 data model first, 13 constants, 16 tests.
+- **Source decides the category** (CLAUDE.md, facts about Forever): Creature = mob, or skin right after a
+  successful Skinning cast; GameObject = herb / ore / fish right after a matching successful cast,
+  otherwise chest; anything else = other. A cast counts for 30 s and is spent on its first source.
+- **One loot window = one record.** Same item in two slots is added up. Reopening the same corpse or
+  node within 60 s is ignored (a partly looted corpse must not become a second drop).
+- **Coin** = change in your money around the window, saved 0.5 s after it closes. It is 0 if the window
+  had no coin line or you left the coin behind. Unconfirmed on Forever until the checklist below passes.
+- **Setting:** `features.recordDrops` is checked on every event. Switch it off in Options and nothing is saved.
+- **Files:** `core/Classify.lua` (pure: GUID parsing, category, record building), `core/Format.lua`
+  (money and drop text), `features/LootRecorder.lua` (the game events), wired in `Main.lua`.
+- **Standards touched:** Layer 2 feature flag, 3/7 log layer, 4 modularity, 9 data model, 13 constants, 16 tests.
 
 ## Tasks
-1. [x] **Core modules** — Constants, SettingsSchema, Settings, Log, Records
-   - Done when: `lua tests/run.lua` passes
-2. [x] **UI** — Widgets, MainWindow, OptionsTab, MinimapButton, Main (slash commands)
-   - Done when: all files pass a syntax check
-3. [x] **Tests** — settings, log and record logic
-   - Done when: 29 tests pass, and breaking the code on purpose makes tests fail
+1. [x] **Classifier** — `core/Classify.lua` with tests
+   - Done when: `lua tests/run.lua` passes (47 tests)
+2. [x] **Formatting** — `core/Format.lua` with tests
+3. [x] **Recorder** — `features/LootRecorder.lua`, events wired in `Main.lua`, `/fa last` command
+   - Done when: files pass a syntax check and a simulated session (fake game functions) saves the right records
 4. [ ] **In-game check** (Joshua) — see the checklist below
-   - Done when: every box below is ticked, or its problem is on the ROADMAP issues list
+   - Done when: every box is ticked, or its problem is on the ROADMAP issues list
 5. [ ] **Close-out** — update ROADMAP and CLAUDE.md, reset this file, commit
-   - Done when: the close-out commit is reviewed
 
 ## Risk and rollback
-Nothing here can lose data: the addon only writes its own `FarmAtlasDB` saved-variables file.
-- **Rollback:** delete the `FarmAtlas` folder from `Interface\AddOns` (and `FarmAtlas.lua` from `SavedVariables` to wipe its data).
+Only appends records to `FarmAtlasDB`. A bad loot event is caught and logged, it cannot break the game.
+- **Rollback:** untick "Record loot drops" in Options; or `git revert` the M2 commit.
 
 ## Verification checklist (in game)
-- [x] Chat shows "FarmAtlas: loaded. Type /fa to open the window." after login
-- [x] The minimap button has the round ring border and sits on the minimap edge
-- [x] Dragging it moves it around the edge; after `/reload` it stays where you left it
-- [x] Left click opens/closes the window; right click opens the Options tab; Esc closes the window
-- [x] The window can be dragged and remembers its position after `/reload`
-- [x] Options: unticking "Show minimap button" hides it at once; ticking brings it back (no reload)
-- [x] Options: the window-scale slider changes the window size when you let go of the mouse
-- [x] Options: the Log level button cycles off, error, warn, info, debug; `/fa debug` shows the same value
-- [x] "Reset all to defaults" restores everything and the controls update
-- [x] `/fa stats` prints "0 drop records, 0 price records" and a machine id
-- [x] No red error boxes (turn them on first with `/console scriptErrors 1`)
+Turn errors on first: `/console scriptErrors 1`, then `/reload`. Use `/fa last` after each step.
+- [x] Herb: gather one herb node. `/fa last` shows `herb | <node name> (<id>) | <items>`; the node name is right
+- [ ] Herb with a bonus item: one record with two item lines, not two records
+- [ ] Mining node: shows `ore`
+- [x] Mob: kill and loot a mob. Shows `mob | <name> (<npc id>)`, items, and coin matching what you got
+- [ ] Skinning the same mob: shows `skin`, not a second `mob`
+- [ ] Fishing: shows `fish` (tell me what source it reports; this is unconfirmed)
+- [ ] A chest or other object: shows `chest`
+- [ ] Reopen a corpse you only half looted: no duplicate record
+- [ ] Interrupt a herb cast (move away), then loot a mob: the mob is `mob`, not `herb`
+- [ ] Take only the items and leave the coin: record has money 0 (known limit, see design notes)
+- [ ] Untick "Record loot drops": loot something, `/fa last` shows nothing new; tick it again and it records again
+- [ ] `/reload`: `/fa stats` still shows the same drop count
+- [ ] No red error boxes
 
 ## Open questions
-- None
+- ~~Does `GetLootSlotInfo` give the right quantity for stacks on Forever?~~ Yes: Kingsblood x3 and Fadeleaf x2 recorded correctly (2026-12-14)
+- ~~Does coin arrive within 0.5 s of closing?~~ Yes: 3s 38c, 1s 19c and 62c all matched the loot messages (2026-12-14)
+- Which GUID type does a fishing bobber report?

@@ -37,6 +37,15 @@ from the records.
 
 A drop must contain at least one item or some money.
 
+How the recorder fills it (milestone 2, `core/Classify.lua`):
+- `category` comes from the loot source, not the last spell: Creature = `mob`, or `skin` right after a
+  successful Skinning cast; GameObject = `herb` / `ore` / `fish` right after a matching successful cast,
+  otherwise `chest`; anything else = `other`. An interrupted cast never counts.
+- `money` is the change in the character's coin around the window; 0 when there was no coin line or the
+  coin was left in the window.
+- `loc` is where the *player* stood, not the exact node position.
+- Reopening the same source within 60 seconds does not create a second record.
+
 Example:
 
 ```lua

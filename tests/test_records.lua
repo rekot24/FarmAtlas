@@ -136,4 +136,22 @@ return function(T, H)
         end
         eq(clashes, 0)
     end)
+
+    test("records: an empty realm name from the game still gives a valid identity (Forever returns one)", function()
+        local NS, db = H.readyNS()
+        local saved = { GetRealmName = GetRealmName, GetNormalizedRealmName = GetNormalizedRealmName }
+        local ok, err = pcall(function()
+            GetRealmName = function() return "" end
+            GetNormalizedRealmName = nil
+            truthy(NS.Records.AddDrop(herbDrop()), "drop saved with an empty realm name")
+            eq(NS.Records.Drops()[1].realm, NS.C.UNKNOWN_NAME)
+            -- the normalized name is the better fallback when the game has it
+            GetNormalizedRealmName = function() return "Forever-1" end
+            truthy(NS.Records.AddDrop(herbDrop()))
+            eq(NS.Records.Drops()[2].realm, "Forever-1")
+            eq(#db.records.drops, 2)
+        end)
+        GetRealmName, GetNormalizedRealmName = saved.GetRealmName, saved.GetNormalizedRealmName
+        if not ok then error(err, 0) end
+    end)
 end

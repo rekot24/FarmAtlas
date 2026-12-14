@@ -20,7 +20,7 @@ NS.SettingsSchema = {
 
     -- Features: every feature has its own on/off switch (dev-standards Layer 2) ---------------
     { key = "features.recordDrops", type = "boolean", default = true,
-      label = "Record loot drops", note = "not built yet", category = "Features" },
+      label = "Record loot drops", category = "Features" },
     { key = "features.recordPrices", type = "boolean", default = true,
       label = "Record auction house prices", note = "not built yet", category = "Features" },
     { key = "features.sessionTracker", type = "boolean", default = true,

@@ -22,7 +22,7 @@ Forever 1.60.1. Milestone 1 (foundation) is finished and verified in game. Miles
 - [x] 2026-12-14 M1 Foundation — code, 29 unit tests, and in-game checklist all passed
 
 ## Now
-- [ ] M2 Drop recording — to be specced in SPEC.md before building
+- [ ] M2 Drop recording — code written and unit-tested; in-game check pending (SPEC.md)
 
 ## Next
 1. [ ] M3 Price capture — passively save AH prices whenever the AH is open, for every looted item
@@ -55,3 +55,4 @@ Forever 1.60.1. Milestone 1 (foundation) is finished and verified in game. Miles
 ## Log
 - 2026-12-14 Diagnostic run on Forever 1.60.1 (build 71346): AH, map and gather APIs work, prices readable, loot source id readable. Foundation milestone written with 29 passing unit tests.
 - 2026-12-14 M1 verified in game: minimap ring, window, tabs, options, settings persistence, no Lua errors. Linked repo into AddOns with a junction.
+- 2026-12-14 M2 drop recording written (Classify, Format, LootRecorder, `/fa last`), 47 tests pass. In-game check pending.

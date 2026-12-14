@@ -48,13 +48,24 @@ function R.NewId()
     return string.format("%s-%d-%06d", meta.machineId, time and time() or 0, meta.counter)
 end
 
+-- The game can hand back nothing or an empty string for a name (Forever does for the realm);
+-- try the fallback, then a fixed stand-in, so a record is never rejected for it.
+local function nameOrFallback(value, fallback)
+    if type(value) == "string" and value ~= "" then return value end
+    if fallback then
+        local alt = fallback()
+        if type(alt) == "string" and alt ~= "" then return alt end
+    end
+    return C.UNKNOWN_NAME
+end
+
 --- Who is playing right now (character, realm, faction) plus this machine's id.
 function R.Identity()
     local faction = UnitFactionGroup and UnitFactionGroup("player") or nil
     if not C.FACTION_SET[faction] then faction = "Neutral" end
     return {
-        char = UnitName and UnitName("player") or "unknown",
-        realm = GetRealmName and GetRealmName() or "unknown",
+        char = nameOrFallback(UnitName and UnitName("player") or nil),
+        realm = nameOrFallback(GetRealmName and GetRealmName() or nil, GetNormalizedRealmName),
         faction = faction,
         machine = R.MachineId(),
     }

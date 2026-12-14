@@ -9,9 +9,11 @@ globals = { "FarmAtlasDB", "SlashCmdList", "UISpecialFrames", "SLASH_FARMATLAS1"
 read_globals = {
     "CreateFrame", "UIParent", "Minimap", "GameTooltip", "GetCursorPosition",
     "UnitName", "GetRealmName", "UnitFactionGroup", "time", "date",
+    "GetNormalizedRealmName", "GetTime", "GetMoney", "UnitGUID", "GetNumLootItems", "GetLootSlotType", "GetLootSlotInfo",
+    "GetLootSlotLink", "GetLootSourceInfo", "C_Map", "C_Spell", "C_Item", "C_Timer",
 }
 
 -- The tests stand in for the game by defining its functions.
 files["tests/"] = {
-    globals = { "time", "date", "print", "UnitName", "GetRealmName", "UnitFactionGroup" },
+    globals = { "time", "date", "print", "UnitName", "GetRealmName", "GetNormalizedRealmName", "UnitFactionGroup" },
 }

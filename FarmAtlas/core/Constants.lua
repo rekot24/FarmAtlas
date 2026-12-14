@@ -35,6 +35,29 @@ local C = {
     SOURCE_TYPES = { "Creature", "GameObject", "Item", "Unknown" },
     FACTIONS = { "Alliance", "Horde", "Neutral" },
     MACHINE_ID_PREFIX = "m",
+    UNKNOWN_NAME = "unknown",     -- stand-in when the game gives no character or realm name
+    COPPER_PER_SILVER = 100,
+    COPPER_PER_GOLD = 10000,
+
+    -- Loot recording (milestone 2).
+    GUID_ID_FIELD = 6,            -- field of a Creature/GameObject GUID (split on "-") that holds the object id
+    GATHER = {
+        WINDOW_SECONDS = 30,      -- a successful gather cast counts for a loot window opened this soon after
+        -- Matched by id first (confirmed on Forever), then by lower-case spell name (English client).
+        SPELL_IDS = { [11993] = "herb" },
+        SPELL_NAMES = {
+            ["herbalism"] = "herb", ["herb gathering"] = "herb",
+            ["mining"] = "ore", ["skinning"] = "skin", ["fishing"] = "fish",
+        },
+    },
+    LOOT = {
+        SLOT_ITEM = 1,            -- GetLootSlotType results
+        SLOT_MONEY = 2,
+        SLOT_CURRENCY = 3,
+        MONEY_SETTLE_SECONDS = 0.5, -- wait after the window closes for the coin to reach the character
+        REPEAT_WINDOW_SECONDS = 60, -- reopening the same corpse or node this soon is not a new drop
+        LAST_SHOW_DEFAULT = 5,    -- drops printed by "/fa last" with no number
+    },
 
     -- Main window.
     WINDOW = {

@@ -38,6 +38,8 @@ local TEST_FILES = {
     "tests/test_settings.lua",
     "tests/test_log.lua",
     "tests/test_records.lua",
+    "tests/test_classify.lua",
+    "tests/test_format.lua",
 }
 
 for _, path in ipairs(TEST_FILES) do

@@ -2,7 +2,7 @@
 -- Wiring only: start the core modules, build the UI after login, and handle slash commands.
 -- No feature logic lives here.
 local ADDON_NAME, NS = ...
-local C, S, L, R = NS.C, NS.Settings, NS.Log, NS.Records
+local C, S, L, R, F = NS.C, NS.Settings, NS.Log, NS.Records, NS.Format
 
 -- Run fn; on error log it. While DEV_MODE is on the error is re-thrown so it is impossible to miss.
 local function safely(label, fn, ...)
@@ -38,6 +38,7 @@ local function showHelp()
     L.Chat("  /fa            open or close the window")
     L.Chat("  /fa options    open the Options tab")
     L.Chat("  /fa stats      how many records are stored")
+    L.Chat("  /fa last [n]   show the last n saved drops (default " .. C.LOOT.LAST_SHOW_DEFAULT .. ")")
     L.Chat("  /fa log [n]    show the last n log lines (default " .. C.LOG_SHOW_DEFAULT .. ")")
     L.Chat("  /fa debug [off|error|warn|info|debug]   show or set the log level")
     L.Chat("  /fa reset      put all settings back to defaults")
@@ -51,6 +52,15 @@ function commands.options() NS.UI.ShowWindow("Options") end
 function commands.stats()
     local drops, prices = R.Counts()
     L.Chat(string.format("%d drop records, %d price records, machine id %s", drops, prices, R.MachineId()))
+end
+
+function commands.last(arg)
+    local count = tonumber(arg) or C.LOOT.LAST_SHOW_DEFAULT
+    local drops = R.Drops()
+    if #drops == 0 then L.Chat("no drops saved yet") return end
+    for i = math.max(1, #drops - count + 1), #drops do
+        L.Chat(F.DropLine(drops[i], NS.LootRecorder.ItemName))
+    end
 end
 
 function commands.log(arg)
@@ -93,14 +103,21 @@ end
 -- Events -------------------------------------------------------------------------------------------
 
 local frame = CreateFrame("Frame")
+local handlers = {}   -- feature events, filled in at login from the feature modules
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
-frame:SetScript("OnEvent", function(_, event, arg1)
+frame:SetScript("OnEvent", function(_, event, arg1, ...)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         initCore()
     elseif event == "PLAYER_LOGIN" then
         registerSlash()
         safely("minimap button", NS.MinimapButton.Create)
+        for event, handler in pairs(NS.LootRecorder.Handlers) do
+            frame:RegisterEvent(event)
+            handlers[event] = handler
+        end
         L.Chat("loaded. Type /fa to open the window.")
+    elseif handlers[event] then
+        safely(event, handlers[event], arg1, ...)
     end
 end)

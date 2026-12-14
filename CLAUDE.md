@@ -40,6 +40,9 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - `core/Settings.lua` — the settings store: get / set / subscribe, validation, repair of bad saved values
 - `core/Log.lua` — the one diagnostic output path, ring buffer kept in SavedVariables
 - `core/Records.lua` — record format, validation, append-only store, unique ids
+- `core/Classify.lua` — pure logic: loot GUID parsing, category rules, builds a drop record from a loot window
+- `core/Format.lua` — display-only text: money as g/s/c, one-line drop summaries
+- `features/LootRecorder.lua` — game events (loot, gather casts) -> Classify -> Records. Checks `features.recordDrops` every event
 - `ui/Widgets.lua` — hand-built checkbox / slider / cycle button (no reliance on UI templates)
 - `ui/MainWindow.lua` — window frame and tabs; screens register with `UI.RegisterTab`
 - `ui/OptionsTab.lua` — options screen generated from the schema
@@ -53,6 +56,9 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - 2026-12-14 Money is whole copper everywhere; format only at display time
 - 2026-12-14 No unattended or automated AH scanning, ever — Blizzard's automation rules; prices are collected passively while the AH is open
 - 2026-12-14 Controls are hand-built from basic frames and stock textures — avoids UI templates that change between game versions
+
+- 2026-12-14 Loot money = change in the character's coin around the window (saved 0.5 s after it closes) — locale-independent, no text parsing; unconfirmed until the M2 checklist
+- 2026-12-14 A gather cast counts for 30 s and is spent on its first source; Creature loot is a mob unless Skinning just succeeded
 
 ## Tried and rejected
 - 2026-12-14 Legacy Classic AH functions (`QueryAuctionItems` etc.) — do not exist on Forever; use `C_AuctionHouse`
@@ -71,9 +77,9 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - Not yet confirmed: full-AH snapshot (`ReplicateItems`).
 
 ## Current state
-- Working: core modules and their 29 unit tests (outside the game)
+- Working: core modules and their 47 unit tests (outside the game); M1 UI verified in game
 - Done: M1 Foundation, verified in game 2026-12-14
-- Next: M2 drop recording (not yet specced; nothing is recorded yet)
+- In progress: M2 drop recording — code written, 47 unit tests plus a simulated session pass; in-game check pending (SPEC.md checklist)
 - Known broken: nothing known; UI verified in game (M1 checklist all passed)
 
 ## Session log
@@ -82,6 +88,7 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - Chose the name FarmAtlas and M1 Foundation as the first build
 - Wrote core modules, UI, tests (29 passing), docs
 - Repo linked into `_forever_\Interface\AddOns` with a junction (`D:\Coding\FarmAtlas\FarmAtlas`); Joshua ran the in-game checklist, all passed. M1 closed. Next: spec M2
+- Chose to build M2 right away after M1 passed. Drop recording written: Classify (pure) + LootRecorder (events), 47 tests, simulated loot session. Money = coin delta after the window closes (unconfirmed). Next: Joshua runs the M2 checklist with `/fa last`
 
 ---
 

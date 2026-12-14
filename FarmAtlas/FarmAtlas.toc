@@ -11,6 +11,9 @@ core/SettingsSchema.lua
 core/Settings.lua
 core/Log.lua
 core/Records.lua
+core/Classify.lua
+core/Format.lua
+features/LootRecorder.lua
 ui/Widgets.lua
 ui/MainWindow.lua
 ui/OptionsTab.lua
