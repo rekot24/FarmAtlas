@@ -1,7 +1,7 @@
 # SPEC.md — FarmAtlas
 
 **Milestone:** M1 Foundation
-**Status:** in progress (code written and unit-tested; in-game check pending)
+**Status:** done — in-game check passed 2026-12-14; next milestone not yet specced
 **Last updated:** 2026-12-14
 
 ---
@@ -40,17 +40,17 @@ Nothing here can lose data: the addon only writes its own `FarmAtlasDB` saved-va
 - **Rollback:** delete the `FarmAtlas` folder from `Interface\AddOns` (and `FarmAtlas.lua` from `SavedVariables` to wipe its data).
 
 ## Verification checklist (in game)
-- [ ] Chat shows "FarmAtlas: loaded. Type /fa to open the window." after login
-- [ ] The minimap button has the round ring border and sits on the minimap edge
-- [ ] Dragging it moves it around the edge; after `/reload` it stays where you left it
-- [ ] Left click opens/closes the window; right click opens the Options tab; Esc closes the window
-- [ ] The window can be dragged and remembers its position after `/reload`
-- [ ] Options: unticking "Show minimap button" hides it at once; ticking brings it back (no reload)
-- [ ] Options: the window-scale slider changes the window size when you let go of the mouse
-- [ ] Options: the Log level button cycles off, error, warn, info, debug; `/fa debug` shows the same value
-- [ ] "Reset all to defaults" restores everything and the controls update
-- [ ] `/fa stats` prints "0 drop records, 0 price records" and a machine id
-- [ ] No red error boxes (turn them on first with `/console scriptErrors 1`)
+- [x] Chat shows "FarmAtlas: loaded. Type /fa to open the window." after login
+- [x] The minimap button has the round ring border and sits on the minimap edge
+- [x] Dragging it moves it around the edge; after `/reload` it stays where you left it
+- [x] Left click opens/closes the window; right click opens the Options tab; Esc closes the window
+- [x] The window can be dragged and remembers its position after `/reload`
+- [x] Options: unticking "Show minimap button" hides it at once; ticking brings it back (no reload)
+- [x] Options: the window-scale slider changes the window size when you let go of the mouse
+- [x] Options: the Log level button cycles off, error, warn, info, debug; `/fa debug` shows the same value
+- [x] "Reset all to defaults" restores everything and the controls update
+- [x] `/fa stats` prints "0 drop records, 0 price records" and a machine id
+- [x] No red error boxes (turn them on first with `/console scriptErrors 1`)
 
 ## Open questions
 - None

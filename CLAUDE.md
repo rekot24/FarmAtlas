@@ -72,14 +72,16 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 
 ## Current state
 - Working: core modules and their 29 unit tests (outside the game)
-- In progress: M1 in-game verification (see SPEC.md checklist)
-- Known broken: nothing known; UI code has never run in the game
+- Done: M1 Foundation, verified in game 2026-12-14
+- Next: M2 drop recording (not yet specced; nothing is recorded yet)
+- Known broken: nothing known; UI verified in game (M1 checklist all passed)
 
 ## Session log
 ### 2026-12-14
 - Diagnostic addon tested by Joshua; AH, map and gather APIs confirmed on Forever
 - Chose the name FarmAtlas and M1 Foundation as the first build
-- Wrote core modules, UI, tests (29 passing), docs. Next: Joshua runs the in-game checklist
+- Wrote core modules, UI, tests (29 passing), docs
+- Repo linked into `_forever_\Interface\AddOns` with a junction (`D:\Coding\FarmAtlas\FarmAtlas`); Joshua ran the in-game checklist, all passed. M1 closed. Next: spec M2
 
 ---
 

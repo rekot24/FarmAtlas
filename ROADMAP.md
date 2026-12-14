@@ -15,21 +15,20 @@ computers through his homelab. Success = Joshua can farm and see his real gold p
 
 ## Status right now
 Milestone 0 (API diagnostic) is finished: the auction house, map and gathering APIs all work on
-Forever 1.60.1. Milestone 1 (foundation) is written and unit-tested; it still needs its in-game check.
+Forever 1.60.1. Milestone 1 (foundation) is finished and verified in game. Milestone 2 (drop recording) is next; nothing is recorded yet.
 
 ## Done
 - [x] 2026-12-14 M0 Diagnostic addon — proved AH prices, map position and loot/node info are readable on Forever
-- [x] 2026-12-14 M1 code written and unit-tested (29 tests) — in-game verification pending, see SPEC.md
+- [x] 2026-12-14 M1 Foundation — code, 29 unit tests, and in-game checklist all passed
 
 ## Now
-- [ ] M1 Foundation — settings store + options, ring minimap button, main window, record format
+- [ ] M2 Drop recording — to be specced in SPEC.md before building
 
 ## Next
-1. [ ] M2 Drop recording — save every loot window (herb, ore, skin, fish, mob) as a `drop` record
-2. [ ] M3 Price capture — passively save AH prices whenever the AH is open, for every looted item
-3. [ ] M4 Session screen — items gathered, time elapsed, AH value, gold per hour, split by category
-4. [ ] M5 Herb zone data + world-map panel — bundled herb-by-zone table (Wowhead), togglable on the map, limited to the zone being viewed
-5. [ ] M6 In-game price trends — arrow and % against the 7-day average per item
+1. [ ] M3 Price capture — passively save AH prices whenever the AH is open, for every looted item
+2. [ ] M4 Session screen — items gathered, time elapsed, AH value, gold per hour, split by category
+3. [ ] M5 Herb zone data + world-map panel — bundled herb-by-zone table (Wowhead), togglable on the map, limited to the zone being viewed
+4. [ ] M6 In-game price trends — arrow and % against the 7-day average per item
 
 ## Later
 - [ ] M7 Companion sync program: reads SavedVariables, merges both computers through a small API on the homelab, writes a data file the addon loads on reload
@@ -42,7 +41,7 @@ Forever 1.60.1. Milestone 1 (foundation) is written and unit-tested; it still ne
 - 2026-12-14 Making the data public or multi-user — private on the homelab for now; the `machine` field keeps that door open
 
 ## Issues to be addressed
-- [ ] Minimap ring art and alignment are a first pass — check in game — found 2026-12-14
+- [x] Minimap ring art and alignment — checked in game 2026-12-14, looks right
 - [x] Mob loot and bonus-drop confirmed in the diagnostic (2026-12-14); coin amount capture still to verify in M2
 - [ ] `/hadiag fullscan` (whole-AH snapshot) never run — optional, targeted queries work — found 2026-12-14
 - [ ] luacheck and the GitHub Actions workflow are written but not yet run — found 2026-12-14
@@ -55,3 +54,4 @@ Forever 1.60.1. Milestone 1 (foundation) is written and unit-tested; it still ne
 
 ## Log
 - 2026-12-14 Diagnostic run on Forever 1.60.1 (build 71346): AH, map and gather APIs work, prices readable, loot source id readable. Foundation milestone written with 29 passing unit tests.
+- 2026-12-14 M1 verified in game: minimap ring, window, tabs, options, settings persistence, no Lua errors. Linked repo into AddOns with a junction.
