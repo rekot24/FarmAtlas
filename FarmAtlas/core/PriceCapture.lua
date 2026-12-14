@@ -80,7 +80,7 @@ function P.Match(prices, query, nameOf)
         local id = prices[i].item
         if not taken[id] then
             taken[id] = true
-            local hit = false
+            local hit
             if wanted then
                 hit = (id == wanted)
             else
