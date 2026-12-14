@@ -20,7 +20,6 @@ If asked to do something that conflicts with those standards, flag it before pro
 |---|---|---|
 | No uv / ruff / pytest / pre-commit | WoW addons are Lua; none of those run on Lua | luacheck + `tests/run.lua`; an `addon-framework.md` in dev-standards (after M1) |
 | Settings persist in WoW SavedVariables, not `config/settings.json` | The game owns persistence for addons | None — by design |
-| `.github/workflows/ci.yml` written but not run yet | Not pushed to GitHub yet | First push |
 
 ## Working docs
 - `ROADMAP.md` — the path: goal, milestones, "not now" list, issues, log
@@ -80,6 +79,7 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - Working: core modules and their 47 unit tests (outside the game); M1 UI verified in game
 - Done: M1 Foundation, verified in game 2026-12-14
 - In progress: M2 drop recording — code written, 47 unit tests plus a simulated session pass; in-game check pending (SPEC.md checklist)
+- CI: luacheck + unit tests green on GitHub (run #4, 2026-12-14)
 - Known broken: nothing known; UI verified in game (M1 checklist all passed)
 
 ## Session log
@@ -87,6 +87,7 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - Diagnostic addon tested by Joshua; AH, map and gather APIs confirmed on Forever
 - Chose the name FarmAtlas and M1 Foundation as the first build
 - Wrote core modules, UI, tests (29 passing), docs
+- First CI run caught one luacheck warning (shadowed variable in Main.lua), fixed; CI green
 - Repo linked into `_forever_\Interface\AddOns` with a junction (`D:\Coding\FarmAtlas\FarmAtlas`); Joshua ran the in-game checklist, all passed. M1 closed. Next: spec M2
 - Chose to build M2 right away after M1 passed. Drop recording written: Classify (pure) + LootRecorder (events), 47 tests, simulated loot session. Money = coin delta after the window closes (unconfirmed). Next: Joshua runs the M2 checklist with `/fa last`
 

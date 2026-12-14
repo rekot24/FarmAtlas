@@ -17,7 +17,7 @@ NS.LootRecorder = Rec
 local gather = nil        -- last successful gather cast: { category, t, name, usedGuid }
 local sentTarget = {}     -- castGUID -> name of the node being gathered (only for gather spells)
 local pending = nil       -- the open window waiting to be saved
-local lastGuid, lastTime = nil, nil
+local last = nil       -- the last saved drop: { guid, t, category }
 
 local function enabled() return S.Get("features.recordDrops") end
 
@@ -88,12 +88,16 @@ local function finalize(snap)
             tostring(snap.slots[1] and snap.slots[1].link))
         return
     end
+    if K.IsRepeat(last, snap.guid, fields.category, snap.now) then
+        L.debug("loot", "same source and category reopened, not saved again")
+        return
+    end
     local ok, result = R.AddDrop(fields)
     if not ok then
         L.warn("loot", "drop not saved: %s", tostring(result))
         return
     end
-    lastGuid, lastTime = snap.guid, snap.now
+    last = { guid = snap.guid, t = snap.now, category = fields.category }
     if info.gatherUsed and snap.gather then snap.gather.usedGuid = snap.guid end
     L.info("loot", "saved %s drop from %s: %d item line(s), %d copper", fields.category,
         tostring(fields.src.name or fields.src.id or fields.src.type), #fields.items, fields.money or 0)
@@ -119,11 +123,6 @@ local function onLootOpened()
 
     if #slots == 0 and not hasMoney then
         L.warn("loot", "window opened but no readable loot slots (GetNumLootItems=%d)", GetNumLootItems())
-    end
-
-    if K.IsRepeat(lastGuid, lastTime, guid, now) then
-        L.debug("loot", "same source reopened, not saved again")
-        return
     end
 
     local srcName = nil

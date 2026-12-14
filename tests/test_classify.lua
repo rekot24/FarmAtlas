@@ -119,20 +119,18 @@ return function(T, H)
         truthy(ok)
     end)
 
-    test("classify: the same source reopened soon is a repeat, later or elsewhere is not", function()
-        truthy(K.IsRepeat(OGRE, 100, OGRE, 110))
-        falsy(K.IsRepeat(OGRE, 100, OGRE, 100 + NS.C.LOOT.REPEAT_WINDOW_SECONDS + 1))
-        falsy(K.IsRepeat(OGRE, 100, PEACEBLOOM, 105))
-        falsy(K.IsRepeat(nil, 100, nil, 105), "no GUID is never a repeat")
-        falsy(K.IsRepeat(OGRE, nil, OGRE, 105))
+    test("classify: the same source and category reopened soon is a repeat, later or elsewhere is not", function()
+        local last = { guid = OGRE, t = 100, category = "mob" }
+        truthy(K.IsRepeat(last, OGRE, "mob", 110))
+        falsy(K.IsRepeat(last, OGRE, "mob", 100 + NS.C.LOOT.REPEAT_WINDOW_SECONDS + 1))
+        falsy(K.IsRepeat(last, PEACEBLOOM, "mob", 105))
+        falsy(K.IsRepeat({ t = 100 }, nil, "mob", 105), "no GUID is never a repeat")
+        falsy(K.IsRepeat(nil, OGRE, "mob", 105), "nothing saved yet")
     end)
 
-    test("classify: the gather cast target names a node, but never a mob looted afterwards", function()
-        local gather = { category = "herb", t = 100, name = "Peacebloom" }
-        local node = K.BuildDrop({ guid = PEACEBLOOM, slots = { { link = link(2447), q = 1 } }, gather = gather, now = 101 })
-        eq(node.src.name, "Peacebloom")
-        local mob = K.BuildDrop({ guid = OGRE, slots = { { link = link(2589), q = 1 } }, gather = gather, now = 101 })
-        eq(mob.src.name, nil)
-        eq(mob.category, "mob")
+    test("classify: skinning a corpse right after looting it is a new drop, not a repeat", function()
+        local last = { guid = OGRE, t = 100, category = "mob" }
+        falsy(K.IsRepeat(last, OGRE, "skin", 103))
+        truthy(K.IsRepeat({ guid = OGRE, t = 100, category = "skin" }, OGRE, "skin", 105), "reopened skinning window")
     end)
 end

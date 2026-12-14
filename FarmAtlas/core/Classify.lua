@@ -134,12 +134,14 @@ function K.BuildDrop(snap)
     return fields, { gatherUsed = gatherUsed }
 end
 
---- True when this loot window is the same source as the last saved one, opened again moments later
--- (a partly looted corpse reopened). Such a window must not become a second drop.
--- @param lastGuid string|nil, lastT number|nil  the previous saved source and its time
--- @param guid string|nil, now number            this window's source and time (same clock as lastT)
-function K.IsRepeat(lastGuid, lastT, guid, now)
-    if not guid or guid == "" or guid ~= lastGuid then return false end
-    if type(lastT) ~= "number" or type(now) ~= "number" then return false end
-    return now >= lastT and (now - lastT) <= C.LOOT.REPEAT_WINDOW_SECONDS
+--- True when this loot window repeats the last saved one: same source, same category, opened again
+-- moments later (a partly looted corpse reopened). Skinning a corpse you just looted has the same
+-- source but a different category, so it is a new drop.
+-- @param last table|nil  { guid, t, category } of the last saved drop
+-- @param guid string|nil, category string, now number  this window (same clock as last.t)
+function K.IsRepeat(last, guid, category, now)
+    if type(last) ~= "table" or not guid or guid == "" then return false end
+    if guid ~= last.guid or category ~= last.category then return false end
+    if type(last.t) ~= "number" or type(now) ~= "number" then return false end
+    return now >= last.t and (now - last.t) <= C.LOOT.REPEAT_WINDOW_SECONDS
 end

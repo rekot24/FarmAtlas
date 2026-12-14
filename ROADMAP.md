@@ -44,7 +44,7 @@ Forever 1.60.1. Milestone 1 (foundation) is finished and verified in game. Miles
 - [x] Minimap ring art and alignment — checked in game 2026-12-14, looks right
 - [x] Mob loot and bonus-drop confirmed in the diagnostic (2026-12-14); coin amount capture still to verify in M2
 - [ ] `/hadiag fullscan` (whole-AH snapshot) never run — optional, targeted queries work — found 2026-12-14
-- [ ] luacheck and the GitHub Actions workflow are written but not yet run — found 2026-12-14
+- [x] luacheck and the GitHub Actions workflow — first run found one warning, fixed; green since run #4, 2026-12-14
 
 ## Decisions worth keeping
 - 2026-12-14 One addon with modules, named FarmAtlas — herbs, ore, mobs share one drop record and one profit screen
