@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: FarmAtlas
+## Notes: Tracks gathering and mob loot, auction house prices and farming profit for WoW Forever.
+## Author: Joshua
+## Version: 0.1.0
+## SavedVariables: FarmAtlasDB
+## IconTexture: Interface\Icons\Trade_Herbalism
+
+core/Constants.lua
+core/SettingsSchema.lua
+core/Settings.lua
+core/Log.lua
+core/Records.lua
+ui/Widgets.lua
+ui/MainWindow.lua
+ui/OptionsTab.lua
+ui/MinimapButton.lua
+Main.lua
