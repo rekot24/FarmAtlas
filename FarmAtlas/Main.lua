@@ -112,9 +112,9 @@ frame:SetScript("OnEvent", function(_, event, arg1, ...)
     elseif event == "PLAYER_LOGIN" then
         registerSlash()
         safely("minimap button", NS.MinimapButton.Create)
-        for event, handler in pairs(NS.LootRecorder.Handlers) do
-            frame:RegisterEvent(event)
-            handlers[event] = handler
+        for eventName, handler in pairs(NS.LootRecorder.Handlers) do
+            frame:RegisterEvent(eventName)
+            handlers[eventName] = handler
         end
         L.Chat("loaded. Type /fa to open the window.")
     elseif handlers[event] then
