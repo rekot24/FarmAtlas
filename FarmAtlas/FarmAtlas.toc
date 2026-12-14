@@ -13,7 +13,9 @@ core/Log.lua
 core/Records.lua
 core/Classify.lua
 core/Format.lua
+core/PriceCapture.lua
 features/LootRecorder.lua
+features/PriceRecorder.lua
 ui/Widgets.lua
 ui/MainWindow.lua
 ui/OptionsTab.lua

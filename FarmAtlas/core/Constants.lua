@@ -61,6 +61,15 @@ local C = {
         LAST_SHOW_DEFAULT = 5,    -- drops printed by "/fa last" with no number
     },
 
+    -- Price capture (milestone 3).
+    PRICE = {
+        MIN_INTERVAL_SECONDS = 1800, -- one price record per item per kind of look this often
+        KIND_BROWSE = "b",           -- a row of the browse list: lowest price and quantity only
+        KIND_SEARCH = "s",           -- an item or commodity search: full listings, so a median too
+        MAX_LISTINGS_READ = 500,     -- most listings read from one search result
+        MATCH_SHOW_MAX = 5,          -- items printed by "/fa price" when a name matches several
+    },
+
     -- Main window.
     WINDOW = {
         WIDTH = 620,

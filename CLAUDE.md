@@ -41,11 +41,13 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - `core/Records.lua` — record format, validation, append-only store, unique ids
 - `core/Classify.lua` — pure logic: loot GUID parsing, category rules, builds a drop record from a loot window
 - `core/Format.lua` — display-only text: money as g/s/c, one-line drop summaries
+- `core/PriceCapture.lua` — pure logic: summarize listings (min, qty, weighted median), browse rows, 30-minute rate limit, item lookup
 - `features/LootRecorder.lua` — game events (loot, gather casts) -> Classify -> Records. Checks `features.recordDrops` every event
 - `ui/Widgets.lua` — hand-built checkbox / slider / cycle button (no reliance on UI templates)
 - `ui/MainWindow.lua` — window frame and tabs; screens register with `UI.RegisterTab`
 - `ui/OptionsTab.lua` — options screen generated from the schema
 - `ui/MinimapButton.lua` — ring-style draggable minimap button
+- `features/PriceRecorder.lua` — passive AH events (browse, commodity, item search) -> PriceCapture -> Records. Checks `features.recordPrices` every event; never sends a query
 - `Main.lua` — wiring only: startup order, slash commands (`/fa`)
 - `tests/` — pure-logic tests (core modules use no WoW functions, so they run outside the game)
 
@@ -56,9 +58,10 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - 2026-12-14 No unattended or automated AH scanning, ever — Blizzard's automation rules; prices are collected passively while the AH is open
 - 2026-12-14 Controls are hand-built from basic frames and stock textures — avoids UI templates that change between game versions
 
-- 2026-12-14 Loot money = change in the character's coin around the window (saved 0.5 s after it closes) — locale-independent, no text parsing; unconfirmed until the M2 checklist
+- 2026-12-14 Loot money = change in the character's coin around the window (saved 0.5 s after it closes) — locale-independent, no text parsing; confirmed in game in M2
 - 2026-12-14 A gather cast counts for 30 s and is spent on its first source; Creature loot is a mob unless Skinning just succeeded
 - 2026-12-14 Loot revisits: items are recorded at window open (what dropped); a later visit to the same corpse only adds coin to its record, so kill counts stay right. Corpses are remembered 10 min, nodes 60 s (they respawn)
+- 2026-12-14 Prices: passive only, per item and per kind of look (browse row vs search) at most once per 30 min; the median is weighted by quantity
 
 ## Tried and rejected
 - 2026-12-14 Legacy Classic AH functions (`QueryAuctionItems` etc.) — do not exist on Forever; use `C_AuctionHouse`
@@ -73,13 +76,16 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - Mob loot GUID confirmed (2nd run, 2026-12-14): `Creature-0-<server>-0-<instance>-<npcId>-<spawn>`; npcId is intact (2252 for every Crushridge Ogre). Server/instance/spawn fields change per corpse (obfuscated): only type and id (field 6 when split on "-") are usable.
 - Bonus drops confirmed: one loot window can hold two items (Wintersbite node 2044 gave Wintersbite x1 + Rosecap x1), so one loot window = one drop record.
 - Loot source decides the category, not the last cast: an interrupted Herbalism cast (no CAST_SUCCEEDED) was followed by a corpse loot (Creature source). Creature = mob; GameObject + successful gather spell = herb/ore/etc.
-- Coin appears as an item-less line "(currency/none) x0" in the diagnostic; the copper amount is not captured yet (needs loot-slot money info in M2).
+- Coin appears as an item-less line "(currency/none) x0" in the loot window; the amount is measured as the change in the character's money around the window (confirmed in M2).
+- Fishing loot source is GameObject 35591 (the bobber); the cast target is not reported, so fish drops have no source name.
+- Quest-object pickups (e.g. Lady's Tear Moss, 619450) arrive as GameObject loot with no gather cast and are recorded as `chest`.
 - Not yet confirmed: full-AH snapshot (`ReplicateItems`).
 
 ## Current state
-- Working: core modules and their 51 unit tests (outside the game); M1 UI verified in game
+- Working: core modules and their 59 unit tests (outside the game); M1 UI verified in game
 - Done: M1 Foundation, verified in game 2026-12-14
-- In progress: M2 drop recording — code written, 51 unit tests plus a simulated session pass; most of the in-game checklist passed, one retest pending (partial loot, coin on a later visit)
+- Done: M2 Drop recording, verified in game 2026-12-14 (51 unit tests, CI green)
+- In progress: M3 price capture — code written, 59 unit tests plus a simulated AH session pass; in-game check pending (SPEC.md checklist)
 - CI: luacheck + unit tests green on GitHub (run #4, 2026-12-14)
 - Known broken: nothing known; UI verified in game (M1 checklist all passed)
 
@@ -91,6 +97,8 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - First CI run caught one luacheck warning (shadowed variable in Main.lua), fixed; CI green
 - Repo linked into `_forever_\Interface\AddOns` with a junction (`D:\Coding\FarmAtlas\FarmAtlas`); Joshua ran the in-game checklist, all passed. M1 closed. Next: spec M2
 - Chose to build M2 right away after M1 passed. Drop recording written: Classify (pure) + LootRecorder (events), 47 tests, simulated loot session. Money = coin delta after the window closes (unconfirmed). Next: Joshua runs the M2 checklist with `/fa last`
+- M2 verified in game and closed: herbs, ore, skin, fish, mobs, chests, interrupted casts, coin. Bugs found and fixed on the way: empty realm name from Forever rejected every record; skinning a just-looted corpse skipped as a repeat; coin taken on a later visit lost (now joins the corpse's record). CI green (run #4). Next: agree M3 scope
+- M3 scope chosen by Joshua (everything the AH shows; one record per item per 30 min; `/fa price` only). Built PriceCapture (pure) + PriceRecorder (events), 59 tests, simulated AH session. Next: Joshua runs the M3 checklist at the AH
 
 ---
 

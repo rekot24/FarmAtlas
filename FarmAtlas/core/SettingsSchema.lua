@@ -22,7 +22,7 @@ NS.SettingsSchema = {
     { key = "features.recordDrops", type = "boolean", default = true,
       label = "Record loot drops", category = "Features" },
     { key = "features.recordPrices", type = "boolean", default = true,
-      label = "Record auction house prices", note = "not built yet", category = "Features" },
+      label = "Record auction house prices", category = "Features" },
     { key = "features.sessionTracker", type = "boolean", default = true,
       label = "Session tracker", note = "not built yet", category = "Features" },
     { key = "features.mapPanel", type = "boolean", default = true,

@@ -2,7 +2,7 @@
 -- Wiring only: start the core modules, build the UI after login, and handle slash commands.
 -- No feature logic lives here.
 local ADDON_NAME, NS = ...
-local C, S, L, R, F = NS.C, NS.Settings, NS.Log, NS.Records, NS.Format
+local C, S, L, R, F, P = NS.C, NS.Settings, NS.Log, NS.Records, NS.Format, NS.PriceCapture
 
 -- Run fn; on error log it. While DEV_MODE is on the error is re-thrown so it is impossible to miss.
 local function safely(label, fn, ...)
@@ -38,6 +38,7 @@ local function showHelp()
     L.Chat("  /fa            open or close the window")
     L.Chat("  /fa options    open the Options tab")
     L.Chat("  /fa stats      how many records are stored")
+    L.Chat("  /fa price <item>   latest auction house price (item id, link or part of the name)")
     L.Chat("  /fa last [n]   show the last n saved drops (default " .. C.LOOT.LAST_SHOW_DEFAULT .. ")")
     L.Chat("  /fa log [n]    show the last n log lines (default " .. C.LOG_SHOW_DEFAULT .. ")")
     L.Chat("  /fa debug [off|error|warn|info|debug]   show or set the log level")
@@ -60,6 +61,24 @@ function commands.last(arg)
     if #drops == 0 then L.Chat("no drops saved yet") return end
     for i = math.max(1, #drops - count + 1), #drops do
         L.Chat(F.DropLine(drops[i], NS.LootRecorder.ItemName))
+    end
+end
+
+function commands.price(arg)
+    if arg == "" then L.Chat("usage: /fa price <item id, item link or part of the name>"); return end
+    local prices = R.Prices()
+    local ids = P.Match(prices, arg, NS.LootRecorder.ItemName)
+    if #ids == 0 then
+        L.Chat("no price saved for that yet. Open the auction house and look at the item first.")
+        return
+    end
+    local now = time()
+    for i = 1, math.min(#ids, C.PRICE.MATCH_SHOW_MAX) do
+        local latest, count = P.Latest(prices, ids[i])
+        L.Chat(F.PriceLine(NS.LootRecorder.ItemName(ids[i]), latest, count, now))
+    end
+    if #ids > C.PRICE.MATCH_SHOW_MAX then
+        L.Chat(string.format("...and %d more matches; be more specific", #ids - C.PRICE.MATCH_SHOW_MAX))
     end
 end
 
@@ -112,9 +131,11 @@ frame:SetScript("OnEvent", function(_, event, arg1, ...)
     elseif event == "PLAYER_LOGIN" then
         registerSlash()
         safely("minimap button", NS.MinimapButton.Create)
-        for eventName, handler in pairs(NS.LootRecorder.Handlers) do
-            frame:RegisterEvent(eventName)
-            handlers[eventName] = handler
+        for _, feature in ipairs({ NS.LootRecorder, NS.PriceRecorder }) do
+            for eventName, handler in pairs(feature.Handlers) do
+                frame:RegisterEvent(eventName)
+                handlers[eventName] = handler
+            end
         end
         L.Chat("loaded. Type /fa to open the window.")
     elseif handlers[event] then

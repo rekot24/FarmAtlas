@@ -16,6 +16,7 @@ local CORE_FILES = {
     "FarmAtlas/core/Records.lua",
     "FarmAtlas/core/Classify.lua",
     "FarmAtlas/core/Format.lua",
+    "FarmAtlas/core/PriceCapture.lua",
 }
 
 --- A fresh namespace with every core module loaded and nothing initialised.
