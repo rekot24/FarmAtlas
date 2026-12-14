@@ -134,14 +134,36 @@ function K.BuildDrop(snap)
     return fields, { gatherUsed = gatherUsed }
 end
 
---- True when this loot window repeats the last saved one: same source, same category, opened again
--- moments later (a partly looted corpse reopened). Skinning a corpse you just looted has the same
--- source but a different category, so it is a new drop.
--- @param last table|nil  { guid, t, category } of the last saved drop
--- @param guid string|nil, category string, now number  this window (same clock as last.t)
-function K.IsRepeat(last, guid, category, now)
-    if type(last) ~= "table" or not guid or guid == "" then return false end
-    if guid ~= last.guid or category ~= last.category then return false end
-    if type(last.t) ~= "number" or type(now) ~= "number" then return false end
-    return now >= last.t and (now - last.t) <= C.LOOT.REPEAT_WINDOW_SECONDS
+-- Revisits ----------------------------------------------------------------------------------------
+-- A window is a revisit when it is the same source and category as a drop already saved. Items are
+-- recorded when the window opens (what dropped), so a revisit never adds items; only coin taken on the
+-- later visit is new. Skinning a corpse you just looted has the same source but another category, so it
+-- is a new drop. A corpse is remembered for a long time (it stays on the ground), a node only briefly
+-- because it respawns, and a respawned node may share its GUID.
+
+--- The remembered entry this window revisits, or nil.
+-- @param recent table|nil  list of { guid, t, category, srcType, id }
+-- @param guid string|nil, category string, srcType string, now number  this window (same clock as entry.t)
+function K.FindRepeat(recent, guid, category, srcType, now)
+    if type(recent) ~= "table" or not guid or guid == "" or type(now) ~= "number" then return nil end
+    local window = (srcType == "Creature") and C.LOOT.CORPSE_MEMORY_SECONDS or C.LOOT.REPEAT_WINDOW_SECONDS
+    for i = #recent, 1, -1 do
+        local entry = recent[i]
+        if entry.guid == guid and entry.category == category and type(entry.t) == "number"
+            and now >= entry.t and (now - entry.t) <= window then
+            return entry
+        end
+    end
+    return nil
+end
+
+--- Remember a saved drop; forgets entries older than the corpse memory and keeps the newest RECENT_MAX.
+function K.Remember(recent, entry, now)
+    for i = #recent, 1, -1 do
+        if type(recent[i].t) ~= "number" or (now - recent[i].t) > C.LOOT.CORPSE_MEMORY_SECONDS then
+            table.remove(recent, i)
+        end
+    end
+    recent[#recent + 1] = entry
+    while #recent > C.LOOT.RECENT_MAX do table.remove(recent, 1) end
 end

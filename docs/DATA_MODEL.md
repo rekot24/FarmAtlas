@@ -44,7 +44,7 @@ How the recorder fills it (milestone 2, `core/Classify.lua`):
 - `money` is the change in the character's coin around the window; 0 when there was no coin line or the
   coin was left in the window.
 - `loc` is where the *player* stood, not the exact node position.
-- Reopening the same source within 60 seconds does not create a second record.
+- Reopening the same source does not create a second record: a corpse is remembered for 10 minutes, a node for 60 seconds. Coin taken on a later visit is added to the existing record's `money` (the only edit ever made to a saved record, and only within those minutes).
 
 Example:
 

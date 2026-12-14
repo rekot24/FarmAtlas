@@ -18,11 +18,12 @@ prices (M3).
 - Opening-a-lockbox or bag loot beyond a plain "other" record
 
 ## Design notes
+- **Revisits (changed 2026-12-14):** items are recorded when the window opens (what dropped), so a revisit never adds items. Coin taken on a later visit is added to the corpse's existing record (`Records.AddMoneyToDrop`, the one place a saved record changes, money only). Nodes are only checked for 60 s because they respawn.
 - **Source decides the category** (CLAUDE.md, facts about Forever): Creature = mob, or skin right after a
   successful Skinning cast; GameObject = herb / ore / fish right after a matching successful cast,
   otherwise chest; anything else = other. A cast counts for 30 s and is spent on its first source.
 - **One loot window = one record.** Same item in two slots is added up. Reopening the same corpse or
-  node within 60 s is ignored (a partly looted corpse must not become a second drop).
+  node within 60 s is ignored (a partly looted corpse must not become a second drop). A corpse is remembered for 10 minutes: coin taken on a later visit is added to its record.
 - **Coin** = change in your money around the window, saved 0.5 s after it closes. It is 0 if the window
   had no coin line or you left the coin behind. Unconfirmed on Forever until the checklist below passes.
 - **Setting:** `features.recordDrops` is checked on every event. Switch it off in Options and nothing is saved.
@@ -47,18 +48,19 @@ Only appends records to `FarmAtlasDB`. A bad loot event is caught and logged, it
 ## Verification checklist (in game)
 Turn errors on first: `/console scriptErrors 1`, then `/reload`. Use `/fa last` after each step.
 - [x] Herb: gather one herb node. `/fa last` shows `herb | <node name> (<id>) | <items>`; the node name is right
-- [ ] Herb with a bonus item: one record with two item lines, not two records
+- [x] Herb with a bonus item: one record with two item lines, not two records
 - [x] Mining node: shows `ore`
 - [x] Mob: kill and loot a mob. Shows `mob | <name> (<npc id>)`, items, and coin matching what you got
 - [x] Skinning the same mob: shows `skin`, not a second `mob`
 - [x] Fishing: shows `fish` (source is GameObject 35591, the bobber; confirmed 2026-12-14)
 - [x] A chest or other object: shows `chest`
-- [ ] Reopen a corpse you only half looted: no duplicate record
-- [ ] Loot a mob and skin the same corpse straight away: two records, `mob` then `skin` (fixed 2026-12-14: reopen check now compares category)
-- [ ] Interrupt a herb cast (move away), then loot a mob: the mob is `mob`, not `herb`
-- [ ] Take only the items and leave the coin: record has money 0 (known limit, see design notes)
-- [ ] Untick "Record loot drops": loot something, `/fa last` shows nothing new; tick it again and it records again
-- [ ] `/reload`: `/fa stats` still shows the same drop count
+- [x] Reopen a corpse you only half looted: no duplicate record. Found 2026-12-14: coin taken on the later visit was lost; fixed, it now joins the corpse's record (retest below)
+- [ ] Retest: take only the item from a corpse, come back and take the coin: one record, with the coin on it
+- [x] Loot a mob and skin the same corpse straight away: two records, `mob` then `skin` (fixed 2026-12-14: reopen check now compares category)
+- [x] Interrupt a herb cast (move away), then loot a mob: the mob is `mob`, not `herb`
+- [x] Take only the items and leave the coin: record has money 0 until you take it
+- [x] Untick "Record loot drops": loot something, `/fa last` shows nothing new; tick it again and it records again
+- [x] `/reload`: `/fa stats` still shows the same drop count
 - [ ] No red error boxes
 
 ## Open questions

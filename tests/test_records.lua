@@ -154,4 +154,18 @@ return function(T, H)
         GetRealmName, GetNormalizedRealmName = saved.GetRealmName, saved.GetNormalizedRealmName
         if not ok then error(err, 0) end
     end)
+
+    test("records: coin picked up on a later visit is added to the same drop", function()
+        local NS, db = H.readyNS()
+        local _, id = NS.Records.AddDrop(herbDrop({ category = "mob", src = { type = "Creature", id = 2252 }, loc = nil }))
+        truthy(NS.Records.AddMoneyToDrop(id, 60))
+        eq(NS.Records.Drops()[1].money, 60)
+        truthy(NS.Records.AddMoneyToDrop(id, 5))
+        eq(NS.Records.Drops()[1].money, 65)
+        eq(#db.records.drops, 1, "still one record")
+        local ok = NS.Records.AddMoneyToDrop(id, 0); falsy(ok, "zero coin is refused")
+        ok = NS.Records.AddMoneyToDrop(id, -3); falsy(ok, "negative coin is refused")
+        ok = NS.Records.AddMoneyToDrop(id, 1.5); falsy(ok, "fractions of copper are refused")
+        ok = NS.Records.AddMoneyToDrop("no-such-id", 10); falsy(ok, "unknown id is refused")
+    end)
 end

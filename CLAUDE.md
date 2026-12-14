@@ -58,6 +58,7 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 
 - 2026-12-14 Loot money = change in the character's coin around the window (saved 0.5 s after it closes) — locale-independent, no text parsing; unconfirmed until the M2 checklist
 - 2026-12-14 A gather cast counts for 30 s and is spent on its first source; Creature loot is a mob unless Skinning just succeeded
+- 2026-12-14 Loot revisits: items are recorded at window open (what dropped); a later visit to the same corpse only adds coin to its record, so kill counts stay right. Corpses are remembered 10 min, nodes 60 s (they respawn)
 
 ## Tried and rejected
 - 2026-12-14 Legacy Classic AH functions (`QueryAuctionItems` etc.) — do not exist on Forever; use `C_AuctionHouse`
@@ -76,9 +77,9 @@ The addon lives in `FarmAtlas/` (the folder that goes into `Interface\AddOns`).
 - Not yet confirmed: full-AH snapshot (`ReplicateItems`).
 
 ## Current state
-- Working: core modules and their 47 unit tests (outside the game); M1 UI verified in game
+- Working: core modules and their 51 unit tests (outside the game); M1 UI verified in game
 - Done: M1 Foundation, verified in game 2026-12-14
-- In progress: M2 drop recording — code written, 47 unit tests plus a simulated session pass; in-game check pending (SPEC.md checklist)
+- In progress: M2 drop recording — code written, 51 unit tests plus a simulated session pass; most of the in-game checklist passed, one retest pending (partial loot, coin on a later visit)
 - CI: luacheck + unit tests green on GitHub (run #4, 2026-12-14)
 - Known broken: nothing known; UI verified in game (M1 checklist all passed)
 

@@ -55,7 +55,9 @@ local C = {
         SLOT_MONEY = 2,
         SLOT_CURRENCY = 3,
         MONEY_SETTLE_SECONDS = 0.5, -- wait after the window closes for the coin to reach the character
-        REPEAT_WINDOW_SECONDS = 60, -- reopening the same corpse or node this soon is not a new drop
+        REPEAT_WINDOW_SECONDS = 60, -- reopening the same node this soon is not a new drop
+        CORPSE_MEMORY_SECONDS = 600, -- a corpse can be revisited this long (it despawns); coin taken later joins its record
+        RECENT_MAX = 20,          -- how many recent sources are remembered for revisit checks
         LAST_SHOW_DEFAULT = 5,    -- drops printed by "/fa last" with no number
     },
 

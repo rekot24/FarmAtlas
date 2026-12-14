@@ -180,6 +180,28 @@ function R.AddPrice(fields)
     return true, rec.id
 end
 
+--- Add coin to a drop saved moments ago: the character came back to the same corpse and took the coin
+-- it left behind. This is the one place a record changes after it was saved, and only its money.
+-- @param id string  the drop's id (as AddDrop returned it)
+-- @param copper number  whole copper, more than 0
+-- @return boolean  false (and a warning in the log) when the id is unknown or the amount is bad
+function R.AddMoneyToDrop(id, copper)
+    if not (isInt(copper) and copper > 0) then
+        log("warn", "coin not added to drop: bad amount")
+        return false
+    end
+    local drops = records and records.drops or {}
+    for i = #drops, math.max(1, #drops - 200), -1 do   -- recent drops are at the end
+        if drops[i].id == id then
+            drops[i].money = (drops[i].money or 0) + copper
+            log("debug", "drop %s: +%d copper from a later visit", id, copper)
+            return true
+        end
+    end
+    log("warn", "coin not added to drop: unknown id")
+    return false
+end
+
 --- @return number, number  how many drop records and price records are stored
 function R.Counts()
     if not records then return 0, 0 end

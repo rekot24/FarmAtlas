@@ -119,18 +119,38 @@ return function(T, H)
         truthy(ok)
     end)
 
-    test("classify: the same source and category reopened soon is a repeat, later or elsewhere is not", function()
-        local last = { guid = OGRE, t = 100, category = "mob" }
-        truthy(K.IsRepeat(last, OGRE, "mob", 110))
-        falsy(K.IsRepeat(last, OGRE, "mob", 100 + NS.C.LOOT.REPEAT_WINDOW_SECONDS + 1))
-        falsy(K.IsRepeat(last, PEACEBLOOM, "mob", 105))
-        falsy(K.IsRepeat({ t = 100 }, nil, "mob", 105), "no GUID is never a repeat")
-        falsy(K.IsRepeat(nil, OGRE, "mob", 105), "nothing saved yet")
+    local function recent(entry) return { entry } end
+    local mobEntry = { guid = OGRE, t = 100, category = "mob", srcType = "Creature", id = "m-1" }
+
+    test("classify: a corpse looted again within the corpse memory is a revisit; later or elsewhere is not", function()
+        eq(K.FindRepeat(recent(mobEntry), OGRE, "mob", "Creature", 110), mobEntry)
+        eq(K.FindRepeat(recent(mobEntry), OGRE, "mob", "Creature", 100 + NS.C.LOOT.CORPSE_MEMORY_SECONDS - 1), mobEntry)
+        eq(K.FindRepeat(recent(mobEntry), OGRE, "mob", "Creature", 100 + NS.C.LOOT.CORPSE_MEMORY_SECONDS + 1), nil)
+        eq(K.FindRepeat(recent(mobEntry), "Creature-0-1-0-9-2253-0000DD", "mob", "Creature", 105), nil)
+        eq(K.FindRepeat(nil, OGRE, "mob", "Creature", 105), nil, "nothing saved yet")
+        eq(K.FindRepeat(recent(mobEntry), nil, "mob", "Creature", 105), nil, "no GUID is never a revisit")
     end)
 
-    test("classify: skinning a corpse right after looting it is a new drop, not a repeat", function()
-        local last = { guid = OGRE, t = 100, category = "mob" }
-        falsy(K.IsRepeat(last, OGRE, "skin", 103))
-        truthy(K.IsRepeat({ guid = OGRE, t = 100, category = "skin" }, OGRE, "skin", 105), "reopened skinning window")
+    test("classify: a node only counts as reopened for a short time, since it respawns", function()
+        local node = { guid = PEACEBLOOM, t = 100, category = "herb", srcType = "GameObject", id = "m-2" }
+        eq(K.FindRepeat(recent(node), PEACEBLOOM, "herb", "GameObject", 130), node)
+        eq(K.FindRepeat(recent(node), PEACEBLOOM, "herb", "GameObject", 100 + NS.C.LOOT.REPEAT_WINDOW_SECONDS + 1), nil)
+    end)
+
+    test("classify: skinning a corpse right after looting it is a new drop, not a revisit", function()
+        eq(K.FindRepeat(recent(mobEntry), OGRE, "skin", "Creature", 103), nil)
+        local skinEntry = { guid = OGRE, t = 100, category = "skin", srcType = "Creature", id = "m-3" }
+        eq(K.FindRepeat(recent(skinEntry), OGRE, "skin", "Creature", 105), skinEntry, "reopened skinning window")
+    end)
+
+    test("classify: Remember keeps the newest entries only and drops expired ones", function()
+        local list = {}
+        for n = 1, NS.C.LOOT.RECENT_MAX + 5 do
+            K.Remember(list, { guid = "Creature-0-1-0-9-" .. n .. "-0", t = 100 + n, category = "mob", srcType = "Creature", id = "m-" .. n }, 100 + n)
+        end
+        eq(#list, NS.C.LOOT.RECENT_MAX)
+        eq(list[#list].id, "m-" .. (NS.C.LOOT.RECENT_MAX + 5))
+        K.Remember(list, { guid = "x", t = 5000, category = "mob", srcType = "Creature", id = "late" }, 5000)
+        eq(#list, 1, "everything older than the corpse memory is forgotten")
     end)
 end
